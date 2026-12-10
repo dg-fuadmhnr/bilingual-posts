@@ -100,17 +100,17 @@ In `config/bilingual-posts.php`, you can customize:
 use DgFuadmhnr\BilingualPosts\Enums\PostStatus;
 use DgFuadmhnr\BilingualPosts\Models\Post;
 
-// Fetch published Indonesian posts with their categories
+// Fetch published Indonesian posts with their categories & translations
 $posts = Post::query()
     ->with('categories')
-    ->where('language', 'id')
-    ->whereNull('parent_id')
-    ->where('status', PostStatus::Published)
+    ->withTranslation()
+    ->forLocale('id')
+    ->published()
     ->latest('published_at')
     ->paginate(12);
 
 // Get translation & generated URL
-$post = Post::where('slug', 'judul-artikel')->where('language', 'id')->first();
+$post = Post::forLocale('id')->published()->where('slug', 'judul-artikel')->first();
 $englishPost = $post?->translation('en');
 $url = $post?->getUrl();
 ```

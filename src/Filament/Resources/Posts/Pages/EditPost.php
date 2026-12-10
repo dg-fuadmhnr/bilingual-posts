@@ -3,7 +3,6 @@
 namespace DgFuadmhnr\BilingualPosts\Filament\Resources\Posts\Pages;
 
 use Closure;
-use DgFuadmhnr\BilingualPosts\Enums\PostStatus;
 use DgFuadmhnr\BilingualPosts\Filament\Resources\Posts\PostResource;
 use DgFuadmhnr\BilingualPosts\Models\Post;
 use DgFuadmhnr\BilingualPosts\PostsPlugin;
@@ -54,12 +53,12 @@ class EditPost extends EditRecord
             ->label(__('bilingual-posts::post.actions.translate'))
             ->icon('heroicon-o-language')
             ->color('success')
-            ->visible(fn () => $this->canCreateTranslation())
+            ->visible(fn () => $this->record->isParentPost() && ! $this->record->hasTranslation())
             ->requiresConfirmation()
             ->modalHeading(__('bilingual-posts::post.actions.translate_modal_heading'))
             ->modalDescription(__('bilingual-posts::post.actions.translate_modal_description'))
             ->action(function () {
-                $secondaryPost = $this->createSecondaryTranslation();
+                $secondaryPost = $this->record->createSecondaryTranslation(auth()->id());
 
                 Notification::make()
                     ->title(__('bilingual-posts::post.notifications.translated_title'))
@@ -79,68 +78,6 @@ class EditPost extends EditRecord
             ->color('gray')
             ->visible(fn () => $this->record->isChildPost())
             ->url(fn () => PostResource::getUrl('edit', ['record' => $this->record->parent]));
-    }
-
-    protected function canCreateTranslation(): bool
-    {
-        return $this->record->isParentPost()
-            && ! $this->record->translation(Post::secondaryLocale());
-    }
-
-    protected function createSecondaryTranslation(): Post
-    {
-        $secondaryLocale = Post::secondaryLocale();
-
-        $secondaryPost = Post::create([
-            'title' => $this->record->title.' ('.strtoupper($secondaryLocale).')',
-            'slug' => $this->generateUniqueSlug($secondaryLocale),
-            'language' => $secondaryLocale,
-            'parent_id' => $this->record->id,
-            'excerpt' => $this->record->excerpt,
-            'featured_image' => $this->record->featured_image,
-            'content' => $this->record->content,
-            'status' => PostStatus::Draft,
-            'published_at' => $this->record->published_at,
-            'author_id' => auth()->id(),
-            'meta_title' => $this->record->meta_title,
-            'meta_description' => $this->record->meta_description,
-            'meta_keywords' => $this->record->meta_keywords,
-            'canonical_url' => $this->record->canonical_url,
-        ]);
-
-        $translatedCategoryIds = $this->mapTranslatedCategoryIds($this->record, $secondaryLocale);
-
-        if (! empty($translatedCategoryIds)) {
-            $secondaryPost->categories()->sync($translatedCategoryIds);
-        }
-
-        return $secondaryPost;
-    }
-
-    protected function generateUniqueSlug(string $locale): string
-    {
-        $baseSlug = $this->record->slug.'-'.$locale;
-        $slug = $baseSlug;
-        $counter = 1;
-
-        while (Post::where('slug', $slug)->where('language', $locale)->exists()) {
-            $slug = $baseSlug.'-'.$counter;
-            $counter++;
-        }
-
-        return $slug;
-    }
-
-    /**
-     * @return array<int>
-     */
-    protected function mapTranslatedCategoryIds(Post $sourcePost, string $targetLanguage): array
-    {
-        return $sourcePost->categories
-            ->map(fn ($category) => $category->translation($targetLanguage))
-            ->filter()
-            ->pluck('id')
-            ->all();
     }
 
     protected function resolvePreviewUrl(): ?string

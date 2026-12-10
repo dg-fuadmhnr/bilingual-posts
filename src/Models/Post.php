@@ -6,6 +6,7 @@ use DgFuadmhnr\BilingualCategories\Models\Category;
 use DgFuadmhnr\BilingualCore\Concerns\HasOptionalActivityLog;
 use DgFuadmhnr\BilingualCore\Concerns\HasParentChildTranslations;
 use DgFuadmhnr\BilingualPosts\Enums\PostStatus;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -57,6 +58,16 @@ class Post extends Model
         )->withTimestamps();
     }
 
+    public function scopePublished(Builder $query): Builder
+    {
+        return $query
+            ->where('status', PostStatus::Published->value)
+            ->where(function (Builder $q): void {
+                $q->whereNull('published_at')
+                    ->orWhere('published_at', '<=', now());
+            });
+    }
+
     public function isParentPost(): bool
     {
         return $this->isParentRecord();
@@ -65,6 +76,42 @@ class Post extends Model
     public function isChildPost(): bool
     {
         return $this->isChildRecord();
+    }
+
+    public function createSecondaryTranslation(?int $authorId = null): static
+    {
+        $secondaryLocale = static::secondaryLocale();
+
+        $secondaryPost = static::create([
+            'title' => $this->title.' ('.strtoupper($secondaryLocale).')',
+            'slug' => $this->generateUniqueTranslationSlug($secondaryLocale),
+            'language' => $secondaryLocale,
+            'parent_id' => $this->id,
+            'excerpt' => $this->excerpt,
+            'featured_image' => $this->featured_image,
+            'content' => $this->content,
+            'status' => PostStatus::Draft,
+            'published_at' => $this->published_at,
+            'author_id' => $authorId ?? auth()->id(),
+            'meta_title' => $this->meta_title,
+            'meta_description' => $this->meta_description,
+            'meta_keywords' => $this->meta_keywords,
+            'canonical_url' => $this->canonical_url,
+        ]);
+
+        $translatedCategoryIds = $this->categories()
+            ->with('children')
+            ->get()
+            ->map(fn (Category $category) => $category->translation($secondaryLocale))
+            ->filter()
+            ->pluck('id')
+            ->all();
+
+        if (! empty($translatedCategoryIds)) {
+            $secondaryPost->categories()->sync($translatedCategoryIds);
+        }
+
+        return $secondaryPost;
     }
 
     public function getUrl(): string

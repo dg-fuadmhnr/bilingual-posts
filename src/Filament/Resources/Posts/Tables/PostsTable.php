@@ -3,10 +3,13 @@
 namespace DgFuadmhnr\BilingualPosts\Filament\Resources\Posts\Tables;
 
 use DgFuadmhnr\BilingualPosts\Enums\PostStatus;
+use DgFuadmhnr\BilingualPosts\Filament\Resources\Posts\PostResource;
 use DgFuadmhnr\BilingualPosts\Models\Post;
+use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
+use Filament\Notifications\Notification;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Columns\TextColumn;
@@ -22,7 +25,7 @@ class PostsTable
         $secondaryLocale = Post::secondaryLocale();
 
         return $table
-            ->modifyQueryUsing(fn ($query) => $query->with(['author', 'categories']))
+            ->modifyQueryUsing(fn ($query) => $query->with(['author', 'categories', 'parent', 'children']))
             ->columns([
                 ImageColumn::make('featured_image')
                     ->label(__('bilingual-posts::post.table.image'))
@@ -58,6 +61,28 @@ class PostsTable
                         'info' => $secondaryLocale,
                     ])
                     ->sortable(),
+
+                TextColumn::make('translation_status')
+                    ->label(__('bilingual-core::core.table.translation'))
+                    ->badge()
+                    ->state(function (Post $record) use ($defaultLocale, $secondaryLocale): string {
+                        if ($record->isParentPost()) {
+                            return $record->hasTranslation($secondaryLocale)
+                                ? __('bilingual-core::core.table.translated', ['locale' => strtoupper($secondaryLocale)])
+                                : __('bilingual-core::core.table.missing_translation', ['locale' => strtoupper($secondaryLocale)]);
+                        }
+
+                        return $record->parent
+                            ? __('bilingual-core::core.table.linked_parent', ['locale' => strtoupper($defaultLocale)])
+                            : '-';
+                    })
+                    ->color(function (Post $record) use ($secondaryLocale): string {
+                        if ($record->isParentPost()) {
+                            return $record->hasTranslation($secondaryLocale) ? 'success' : 'warning';
+                        }
+
+                        return $record->parent ? 'info' : 'gray';
+                    }),
 
                 IconColumn::make('status')
                     ->label(__('bilingual-posts::post.table.status'))
@@ -101,6 +126,25 @@ class PostsTable
                     ->indicator(__('bilingual-core::core.filters.language')),
             ], layout: FiltersLayout::AboveContent)
             ->recordActions([
+                Action::make('translate')
+                    ->label(__('bilingual-core::core.table.translate_action'))
+                    ->icon('heroicon-o-language')
+                    ->color('success')
+                    ->visible(fn (Post $record) => $record->isParentPost() && ! $record->hasTranslation())
+                    ->requiresConfirmation()
+                    ->modalHeading(__('bilingual-posts::post.actions.translate_modal_heading'))
+                    ->modalDescription(__('bilingual-posts::post.actions.translate_modal_description'))
+                    ->action(function (Post $record) {
+                        $translation = $record->createSecondaryTranslation(auth()->id());
+
+                        Notification::make()
+                            ->title(__('bilingual-posts::post.notifications.translated_title'))
+                            ->body(__('bilingual-posts::post.notifications.translated_body'))
+                            ->success()
+                            ->send();
+
+                        return redirect(PostResource::getUrl('edit', ['record' => $translation]));
+                    }),
                 EditAction::make(),
             ])
             ->toolbarActions([

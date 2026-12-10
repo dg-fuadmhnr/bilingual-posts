@@ -53,7 +53,7 @@ class Post extends Model
     public function categories(): BelongsToMany
     {
         return $this->belongsToMany(
-            Category::class,
+            config('bilingual-categories.model', Category::class),
             config('bilingual-posts.pivot_table_name', 'category_post')
         )->withTimestamps();
     }

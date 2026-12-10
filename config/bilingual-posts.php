@@ -1,6 +1,8 @@
 <?php
 
 return [
+    'model' => \DgFuadmhnr\BilingualPosts\Models\Post::class,
+
     'table_name' => 'posts',
 
     'pivot_table_name' => 'category_post',

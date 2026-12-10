@@ -23,6 +23,11 @@ class PostResource extends Resource
 
     protected static ?string $recordTitleAttribute = 'title';
 
+    public static function getModel(): string
+    {
+        return config('bilingual-posts.model', static::$model);
+    }
+
     public static function getNavigationIcon(): string|BackedEnum|null
     {
         return PostsPlugin::get()->getNavigationIcon() ?? Heroicon::OutlinedRectangleStack;

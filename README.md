@@ -106,7 +106,13 @@ BilingualPosts::routes(); // or BilingualPosts::routes(prefix: 'article');
 BilingualPages::routes(); // always last
 ```
 
-Create `resources/views/posts/show.blade.php` to render `$post`, and use `$post->getTranslationUrl('en')` for language switcher links.
+A default `bilingual-posts::posts.show` view is included out of the box. To customize it, either create `resources/views/posts/show.blade.php` or publish the package views:
+
+```bash
+php artisan vendor:publish --tag="bilingual-posts-views"
+```
+
+Use `$post->getTranslationUrl('en')` for language switcher links.
 
 ---
 

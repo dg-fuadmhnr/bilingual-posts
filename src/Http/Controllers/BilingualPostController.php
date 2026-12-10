@@ -42,11 +42,11 @@ class BilingualPostController extends Controller
 
     protected function renderPost(Post $post): View
     {
-        if (! view()->exists('posts.show')) {
-            abort(404);
-        }
+        $view = view()->exists('posts.show')
+            ? 'posts.show'
+            : 'bilingual-posts::posts.show';
 
-        return view('posts.show', [
+        return view($view, [
             'post' => $post,
         ]);
     }

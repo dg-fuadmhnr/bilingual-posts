@@ -15,6 +15,7 @@ class BilingualPostsServiceProvider extends PackageServiceProvider
             ->name('bilingual-posts')
             ->hasConfigFile()
             ->hasTranslations()
+            ->hasViews()
             ->hasMigrations([
                 'create_posts_table',
                 'create_category_post_table',

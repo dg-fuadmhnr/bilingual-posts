@@ -275,12 +275,7 @@ class PostForm
         }
 
         $language = static::resolvePostLanguage($record, $get('language'));
-        $baseUrl = rtrim((string) config('app.url'), '/');
-        $prefix = trim((string) config('bilingual-posts.url_prefix', 'blog'), '/');
-
-        $url = $language === Post::secondaryLocale()
-            ? $baseUrl.'/'.$language.'/'.$prefix.'/'.$slug
-            : $baseUrl.'/'.$prefix.'/'.$slug;
+        $url = Post::buildUrlFor($slug, $language);
 
         return new HtmlString(
             '<a href="'.$url.'" target="_blank" class="text-primary-600 hover:text-primary-700 hover:underline font-mono text-sm break-all">'.

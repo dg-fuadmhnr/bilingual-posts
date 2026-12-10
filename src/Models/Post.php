@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Support\Facades\Route;
 
 class Post extends Model
 {
@@ -116,14 +117,28 @@ class Post extends Model
 
     public function getUrl(): string
     {
+        return static::buildUrlFor($this->slug, $this->language);
+    }
+
+    public static function buildUrlFor(string $slug, ?string $language = null): string
+    {
+        $language ??= static::defaultLocale();
+        $isSecondary = $language === static::secondaryLocale();
+
+        $routeName = $isSecondary ? 'post.en' : 'post.show';
+
+        if (Route::has($routeName)) {
+            return route($routeName, ['slug' => $slug]);
+        }
+
         $baseUrl = rtrim((string) config('app.url'), '/');
         $prefix = trim((string) config('bilingual-posts.url_prefix', 'blog'), '/');
 
-        if ($this->language === static::secondaryLocale()) {
-            return $baseUrl.'/'.$this->language.'/'.$prefix.'/'.$this->slug;
+        if ($isSecondary) {
+            return $baseUrl.'/'.$language.'/'.$prefix.'/'.$slug;
         }
 
-        return $baseUrl.'/'.$prefix.'/'.$this->slug;
+        return $baseUrl.'/'.$prefix.'/'.$slug;
     }
 
     public function getTranslationUrl(?string $locale = null): ?string

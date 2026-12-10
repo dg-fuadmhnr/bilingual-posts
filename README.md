@@ -96,7 +96,12 @@ In `config/bilingual-posts.php`, you can customize:
 
 ## Frontend Routing (Opt-In)
 
-To serve posts at `/{prefix}/{slug}` and `/en/{prefix}/{slug}` (defaulting to `/blog/{slug}` and `/en/blog/{slug}`), add `BilingualPosts::routes()` in `routes/web.php` (**before** `BilingualPages::routes()` if you also use `bilingual-pages`):
+To serve posts automatically:
+- `/{prefix}` and `/en/{prefix}` (index listing)
+- `/{prefix}/category/{slug}` and `/en/{prefix}/category/{slug}` (category archive)
+- `/{prefix}/{slug}` and `/en/{prefix}/{slug}` (post detail)
+
+Add `BilingualPosts::routes()` in `routes/web.php` (**before** `BilingualPages::routes()` if you also use `bilingual-pages`):
 
 ```php
 use DgFuadmhnr\BilingualPages\BilingualPages;
@@ -106,7 +111,7 @@ BilingualPosts::routes(); // or BilingualPosts::routes(prefix: 'article');
 BilingualPages::routes(); // always last
 ```
 
-A default `bilingual-posts::posts.show` view is included out of the box. To customize it, either create `resources/views/posts/show.blade.php` or publish the package views:
+Default fallback views (`bilingual-posts::posts.index` and `bilingual-posts::posts.show`) are included out of the box. To customize them, either create `resources/views/posts/{index,show}.blade.php` or publish the package views:
 
 ```bash
 php artisan vendor:publish --tag="bilingual-posts-views"

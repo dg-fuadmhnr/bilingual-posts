@@ -1,0 +1,42 @@
+{
+    "name": "dg-fuadmhnr/bilingual-posts",
+    "description": "Multilingual (ID/EN) Posts module for Filament CMS.",
+    "keywords": [
+        "laravel",
+        "filament",
+        "posts",
+        "blog",
+        "multilingual",
+        "bilingual",
+        "cms"
+    ],
+    "homepage": "https://github.com/dg-fuadmhnr/bilingual-posts",
+    "license": "MIT",
+    "authors": [
+        {
+            "name": "dg-fuadmhnr"
+        }
+    ],
+    "require": {
+        "php": "^8.2",
+        "dg-fuadmhnr/bilingual-categories": "^1.0",
+        "dg-fuadmhnr/bilingual-core": "^1.0",
+        "filament/filament": "^4.0|^5.0",
+        "illuminate/contracts": "^11.0|^12.0|^13.0",
+        "spatie/laravel-package-tools": "^1.16"
+    },
+    "autoload": {
+        "psr-4": {
+            "DgFuadmhnr\\BilingualPosts\\": "src/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "DgFuadmhnr\\BilingualPosts\\BilingualPostsServiceProvider"
+            ]
+        }
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true
+}

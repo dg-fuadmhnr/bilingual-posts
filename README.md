@@ -94,6 +94,22 @@ In `config/bilingual-posts.php`, you can customize:
 
 ---
 
+## Frontend Routing (Opt-In)
+
+To serve posts at `/{prefix}/{slug}` and `/en/{prefix}/{slug}` (defaulting to `/blog/{slug}` and `/en/blog/{slug}`), add `BilingualPosts::routes()` in `routes/web.php` (**before** `BilingualPages::routes()` if you also use `bilingual-pages`):
+
+```php
+use DgFuadmhnr\BilingualPages\BilingualPages;
+use DgFuadmhnr\BilingualPosts\BilingualPosts;
+
+BilingualPosts::routes(); // or BilingualPosts::routes(prefix: 'article');
+BilingualPages::routes(); // always last
+```
+
+Create `resources/views/posts/show.blade.php` to render `$post`, and use `$post->getTranslationUrl('en')` for language switcher links.
+
+---
+
 ## Usage in Application Code
 
 ```php

@@ -125,4 +125,9 @@ class Post extends Model
 
         return $baseUrl.'/'.$prefix.'/'.$this->slug;
     }
+
+    public function getTranslationUrl(?string $locale = null): ?string
+    {
+        return $this->translation($locale)?->getUrl();
+    }
 }

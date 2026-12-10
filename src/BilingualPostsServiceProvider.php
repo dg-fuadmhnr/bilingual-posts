@@ -2,6 +2,7 @@
 
 namespace DgFuadmhnr\BilingualPosts;
 
+use Illuminate\Support\Facades\Route;
 use Spatie\LaravelPackageTools\Commands\InstallCommand;
 use Spatie\LaravelPackageTools\Package;
 use Spatie\LaravelPackageTools\PackageServiceProvider;
@@ -35,5 +36,12 @@ class BilingualPostsServiceProvider extends PackageServiceProvider
                     })
                     ->askToStarRepoOnGitHub('dg-fuadmhnr/bilingual-posts');
             });
+    }
+
+    public function packageBooted(): void
+    {
+        Route::macro('bilingualPosts', function (?string $controller = null, ?string $prefix = null): void {
+            BilingualPosts::routes($controller, $prefix);
+        });
     }
 }
